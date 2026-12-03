@@ -5,16 +5,8 @@ with open ("input.txt", "r") as file:
 
     squares = 0
     m,n = len(data), len(data[0])
-    hashes = set() #inexes of hashes
-
-    for row in range(m):
-        for col in range(n):
-            if data[row][col] == "#":
-                hashes.add((row, col))
-
     hashes = {(r, c) for r, row in enumerate(data) for c, ch in enumerate(row) if ch == "#"}
 
-    squares = 0
     #thinking of the square as a vector, we can find the other two points by rotating the vector 90 degrees
     #vector (a,b) when b=0 is standart square, when b>0 we can find the other two points by rotating the vector 90 degrees
     for x, y in hashes:
