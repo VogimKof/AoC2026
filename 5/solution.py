@@ -1,64 +1,53 @@
-# we coulkd check all combinations n^3
-#but we could check if A operation B == B operation A (if so we combine them resulting in half the operations)
 from collections import deque
 
-def solution(operations):
+def press(number, button, cap=False):
+    # returns the displayed value after pressing one button
+    button = button.replace("[", "").replace("]", "")
 
-    q = deque([("", 0)])   # (combination, number of operations applied)
-    obtainable_combinations = set()
+    if ("->") in button:
+        left, right = button.split("->")
+        new_number = str(int(number.replace(left, right)))  # drop leading zeros
+    elif ("*") in button:
+        new_number = str(int(number) * int(button.replace("*", "")))
+    elif ("/") in button:
+        new_number = str(int(number) // int(button.replace("/", "")))
+    elif button =="oct":
+        new_number = oct(int(number))[2:]
+    elif button =="bksp":
+        new_number = str(int(number) // 10)
+    else:
+        if number == "0":
+            new_number = button
+        else:
+            new_number = number + button
 
-    #generating all combinations of operations (max 3 operations)
+    # screen shows max 4 digits: if the result would exceed that, the button does nothing
+    if cap and len(new_number) > 4:
+        return number
+    return new_number
+
+def solution(operations, max_presses=None, cap=False):
+    # BFS over displayed values; BFS reaches every value with the fewest presses,
+    # so tracking depth per value is enough to respect max_presses
+    seen = {"0"}
+    q = deque([("0", 0)])   # (displayed value, number of presses)
+
     while q:
-
-        combination, depth = q.popleft()
-        if depth == 3:
-            continue   # already 3 operations, don't extend further
+        number, depth = q.popleft()
+        if depth == max_presses:
+            continue   # can't press any more buttons
 
         for operation in operations:
+            new_number = press(number, operation, cap)
 
-            new_combination = (operation + " " + combination).strip()
+            if new_number not in seen:
+                seen.add(new_number)
+                q.append((new_number, depth + 1))
 
-            if new_combination not in obtainable_combinations:
-                obtainable_combinations.add(new_combination)
-                q.append((new_combination, depth + 1))
-
-    obtainable_numbers = set()
-
-    for combination in obtainable_combinations:
-        obtainable_numbers.add(apply_operation(combination))
-
-    return sum(obtainable_numbers)
-
-def apply_operation(operation):
-
-    buttons = operation.split()
-    number = "0"
-
-    for button in buttons:
-        button = button.replace("[", "").replace("]", "")
-
-        if ("->") in button:
-            left, right = button.split("->")
-            number = str(int(number.replace(left, right)))  # drop leading zeros
-        elif ("*") in button:
-            number = str(int(number) * int(button.replace("*", "")))
-        elif ("/") in button:
-            number = str(int(number) // int(button.replace("/", "")))
-        elif button =="oct":
-            number = oct(int(number))[2:]
-        elif button =="bksp":
-            number = str(int(number) // 10)
-        else:
-            if number == "0":
-                number = button
-            else:
-                number += button
-
-    return int(number)
+    return sum(int(number) for number in seen)
 
 with open("input.txt", "r") as f:
     operations = f.read().split()
 
-    print(solution(operations))
-
-    
+    print(solution(operations, max_presses=3))   # part 1
+    print(solution(operations, cap=True))        # part 2
